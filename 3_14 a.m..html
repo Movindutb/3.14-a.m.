@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3:14 a.m.</title>
+<meta name="claude:search" content="A dark, emo-styled scroll storytelling page about a sleepless night. Rain falls behind handwritten text that appears as you scroll, an unread-message counter climbs, unsent texts get crossed out, and a flashlight cursor reveals the ending. Black, bruise purple and dried-blood red; resembles a zine or a 2000s diary blog.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --ink:#09070c; --bruise:#2a1233; --blood:#b3203f; --bone:#e9e1d6; --ash:#8d8397;
+  --hand:'Permanent Marker','Marker Felt','Comic Sans MS',cursive;
+  --type:'Special Elite','Courier New',monospace;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--ink);color:var(--bone);font:1.15rem/1.7 var(--type);overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.12;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+#rain{position:fixed;inset:0;z-index:0;pointer-events:none}
+main,section{position:relative;z-index:1}
+#thread{position:fixed;left:12px;top:0;bottom:0;width:2px;z-index:20;background:#ffffff10}
+#thread i{display:block;width:100%;height:100%;background:var(--blood);transform-origin:top;transform:scaleY(var(--s,0))}
+h1,h2,.hand{font-family:var(--hand);font-weight:400;margin:0;line-height:1.05}
+.wrap{width:min(34rem,86vw);margin-inline:auto}
+
+/* hero */
+.hero{min-height:100vh;display:grid;place-content:center;text-align:center;padding:2rem}
+.hero h1{font-size:clamp(3.4rem,15vw,9rem);color:var(--bone);text-shadow:0 0 28px var(--blood);animation:dying 2.6s steps(1) 1}
+.hero p{color:var(--ash);margin:1.5rem auto 0;max-width:24rem}
+.hero .down{margin-top:3rem;font-size:.95rem;color:var(--blood);animation:bob 2.4s ease-in-out infinite}
+@keyframes dying{0%,8%,14%,30%{opacity:0}4%,10%,20%,40%,100%{opacity:1}}
+@keyframes bob{50%{transform:translateY(8px)}}
+
+/* tracks */
+.track{height:var(--len,300vh)}
+.stick{position:sticky;top:0;height:100vh;display:grid;place-items:center;overflow:hidden}
+.l{margin:0 0 1.4rem;opacity:0;will-change:opacity,filter,transform}
+.l.big{font-family:var(--hand);font-size:clamp(1.8rem,6vw,2.8rem);line-height:1.2}
+.l em{font-style:normal;color:var(--blood)}
+
+/* unread */
+#unread .stick{background:rgba(179,32,63,calc(var(--p,0)*.28))}
+.count{font-family:var(--hand);font-size:clamp(5rem,26vw,15rem);line-height:1;text-align:center;color:var(--bone);text-shadow:0 0 40px var(--blood)}
+.sub{text-align:center;color:var(--ash);margin:0}
+.msgs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.msgs span{position:absolute;color:#ffffff30;font-size:.95rem;white-space:nowrap;opacity:0}
+
+/* drafts */
+.draft{position:relative;display:inline-block;margin:0 0 1.1rem;color:var(--bone);opacity:.9;transition:color .5s,opacity .5s}
+.draft::after{content:"";position:absolute;left:-4%;top:52%;height:3px;width:108%;background:var(--blood);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.7,0,.2,1)}
+.draft.x{color:var(--ash);opacity:.55}
+.draft.x::after{transform:scaleX(1)}
+.draft-last{font-family:var(--hand);font-size:clamp(2rem,7vw,3.2rem);color:var(--bone);opacity:0;transition:opacity 1s}
+.draft-last.on{opacity:1;text-shadow:0 0 22px var(--blood)}
+.note{display:block;color:var(--ash);font-size:.9rem;opacity:0;transition:opacity 1s .6s}
+.on+.note{opacity:1}
+
+/* flashlight */
+.dark{min-height:120vh;display:grid;place-items:center;text-align:center;padding:4rem 1.5rem;position:relative;cursor:none}
+.dark .reveal h2{font-size:clamp(2.6rem,10vw,6rem);margin-bottom:1.5rem}
+.dark .reveal p{max-width:26rem;margin:0 auto 1rem}
+.dark .hint{position:absolute;bottom:2rem;left:0;right:0;color:var(--ash);font-size:.9rem;transition:opacity .6s}
+.cover{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle 150px at var(--mx,50%) var(--my,50%),transparent 0,rgba(9,7,12,.55) 55%,rgba(9,7,12,.985) 100%)}
+.dark.lit .cover{background:rgba(9,7,12,0);transition:background 1.6s}
+.dark.lit{cursor:default}
+.lamp{margin-top:2rem;font:inherit;color:var(--bone);background:none;border:1px solid var(--blood);padding:.7rem 1.4rem;cursor:pointer;position:relative;z-index:3}
+.lamp:hover,.lamp:focus-visible{background:var(--blood);outline:none}
+footer{padding:3rem 1rem 5rem;text-align:center;color:var(--ash);font-size:.85rem;position:relative;z-index:1}
+
+@media (max-width:600px){body{font-size:1.05rem}}
+@media (prefers-reduced-motion:reduce){.hero h1,.hero .down{animation:none}.l{opacity:1!important;filter:none!important;transform:none!important}}
+</style>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div id="thread" aria-hidden="true"><i></i></div>
+
+<main>
+<section class="hero">
+  <h1>3:14 a.m.</h1>
+  <p>a story about the hour nobody answers. scroll slowly. it’s raining.</p>
+  <div class="hand down">keep going ↓</div>
+</section>
+
+<section class="track" data-kind="lines" style="--len:340vh">
+  <div class="stick"><div class="wrap">
+    <p class="l big">the room is the same shade of dark it always is.</p>
+    <p class="l">my phone is face-down on the floor, the way you left it in my head.</p>
+    <p class="l">the playlist you made me is still on. i skip the third song every time.</p>
+    <p class="l big">i said <em>“i’m fine”</em> so many times it stopped meaning anything.</p>
+    <p class="l">nobody asks twice.</p>
+  </div></div>
+</section>
+
+<section class="track" id="unread" data-kind="count" style="--len:320vh">
+  <div class="stick">
+    <div class="msgs" aria-hidden="true"></div>
+    <div style="position:relative;z-index:2">
+      <div class="count" id="num" aria-live="off">0</div>
+      <p class="sub">unread. none of them are from you.</p>
+    </div>
+  </div>
+</section>
+
+<section class="track" data-kind="drafts" style="--len:380vh">
+  <div class="stick"><div class="wrap">
+    <h2 style="font-size:clamp(2rem,7vw,3.4rem);margin-bottom:2rem">drafts. never sent.</h2>
+    <div>
+      <span class="draft">hey, it’s been a while, how are you</span><br>
+      <span class="draft">i’m not mad anymore, i think</span><br>
+      <span class="draft">i saw the bridge today and almost called</span><br>
+      <span class="draft">i hope you’re happy. i mean it. mostly.</span><br>
+      <span class="draft">please just tell me what i did</span><br>
+      <div class="draft-last">i miss who we were.</div>
+      <span class="note">saved to drafts. like everything else.</span>
+    </div>
+  </div></div>
+</section>
+
+<section class="dark" id="dark">
+  <div class="reveal">
+    <h2>it got quiet.</h2>
+    <p>somewhere around 5 a.m. the rain slowed down and so did i.</p>
+    <p>i’m still here. a little louder in the morning than the night before.</p>
+    <p class="hand" style="font-size:1.8rem;color:var(--blood)">that counts for something.</p>
+    <button class="lamp" id="lamp" type="button">turn the light on</button>
+  </div>
+  <div class="cover" aria-hidden="true"></div>
+  <div class="hint" id="hint">move your cursor or finger. find the words.</div>
+</section>
+</main>
+<footer>if the dark gets too heavy, tell someone tonight. you’re not a burden.</footer>
+
+<script>
+(function(){
+  var clamp=function(v){return Math.max(0,Math.min(1,v))};
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* rain */
+  var cv=document.getElementById('rain'),cx=cv.getContext('2d'),W,H,drops=[],boost=0,lastY=scrollY;
+  function size(){
+    W=cv.width=innerWidth;H=cv.height=innerHeight;
+    drops=[];for(var i=0;i<Math.floor(W/10);i++)drops.push({x:Math.random()*W,y:Math.random()*H,l:8+Math.random()*20,v:7+Math.random()*9});
+  }
+  function rain(){
+    cx.clearRect(0,0,W,H);cx.strokeStyle='rgba(190,170,215,.2)';cx.lineWidth=1;cx.beginPath();
+    for(var i=0;i<drops.length;i++){var d=drops[i];
+      cx.moveTo(d.x,d.y);cx.lineTo(d.x-d.l*.12,d.y+d.l);
+      d.y+=d.v+boost;d.x-=1;
+      if(d.y>H){d.y=-d.l;d.x=Math.random()*W}
+    }
+    cx.stroke();boost*=.92;
+    requestAnimationFrame(rain);
+  }
+  size();addEventListener('resize',size);
+  if(!reduce)rain();
+
+  /* scroll story */
+  var tracks=[].slice.call(document.querySelectorAll('.track'));
+  var thread=document.querySelector('#thread i');
+  var num=document.getElementById('num');
+  var msgBox=document.querySelector('.msgs');
+  var texts=['where are you','call me back','did you see my story','hello?','are you ok','i’m worried','???','read 3:14','typing…','nvm','you there?','sorry','please'];
+  var spans=[];
+  texts.forEach(function(t,i){
+    var s=document.createElement('span');s.textContent=t;
+    s.style.left=(Math.random()*80+2)+'%';s.style.top=(Math.random()*85+4)+'%';
+    s.style.fontSize=(.8+Math.random()*.9)+'rem';
+    msgBox.appendChild(s);spans.push(s);
+  });
+
+  function update(){
+    var y=scrollY, vh=innerHeight;
+    var total=document.documentElement.scrollHeight-vh;
+    thread.parentNode.style.setProperty('--s',clamp(y/total));
+    thread.style.setProperty('--s',clamp(y/total));
+    thread.style.transform='scaleY('+clamp(y/total)+')';
+    boost=Math.min(14,boost+Math.abs(y-lastY)*.15);lastY=y;
+
+    tracks.forEach(function(t){
+      var r=t.getBoundingClientRect();
+      var p=clamp(-r.top/(r.height-vh));
+      t.style.setProperty('--p',p);
+      var kind=t.dataset.kind;
+
+      if(kind==='lines'){
+        var L=t.querySelectorAll('.l'),n=L.length;
+        L.forEach(function(el,i){
+          var a=clamp((p-i/n*.85)/.14);
+          el.style.opacity=a;
+          el.style.filter='blur('+((1-a)*7)+'px)';
+          el.style.transform='translateX('+((1-a)*-14)+'px)';
+        });
+      }
+      if(kind==='count'){
+        num.textContent=Math.round(p*2184).toLocaleString('en-US');
+        spans.forEach(function(s,i){
+          var a=clamp((p-i/spans.length*.8)/.1);
+          s.style.opacity=a*.9;
+          s.style.transform='translateY('+(-p*60*(1+i%3))+'px)';
+        });
+      }
+      if(kind==='drafts'){
+        var D=t.querySelectorAll('.draft'),n2=D.length+1;
+        D.forEach(function(el,i){el.classList.toggle('x',p>(i+1)/n2*.9)});
+        t.querySelector('.draft-last').classList.toggle('on',p>.88);
+      }
+    });
+  }
+  var ticking=false;
+  addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(function(){update();ticking=false})}},{passive:true});
+  addEventListener('resize',update);
+  update();
+
+  /* flashlight */
+  var dark=document.getElementById('dark'),hint=document.getElementById('hint');
+  function move(x,y){
+    var r=dark.getBoundingClientRect();
+    dark.style.setProperty('--mx',(x-r.left)+'px');
+    dark.style.setProperty('--my',(y-r.top)+'px');
+    hint.style.opacity=0;
+  }
+  dark.addEventListener('pointermove',function(e){move(e.clientX,e.clientY)});
+  dark.addEventListener('touchmove',function(e){var t=e.touches[0];move(t.clientX,t.clientY)},{passive:true});
+  document.getElementById('lamp').addEventListener('click',function(){
+    dark.classList.add('lit');this.textContent='there. better.';
+  });
+  if(reduce)dark.classList.add('lit');
+})();
+</script>
+</body>
+</html>
